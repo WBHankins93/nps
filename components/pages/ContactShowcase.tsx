@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Button from "@/components/Button";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import { BUSINESS } from "@/lib/business";
 
 export default function ContactShowcase() {
   const [formData, setFormData] = useState({
@@ -131,7 +132,7 @@ export default function ContactShowcase() {
                       Phone
                     </h3>
                     <a
-                      href="tel:15044503496"
+                      href="tel:+15044503496"
                       className="mt-1 block text-sm font-medium text-white transition-opacity hover:opacity-80"
                     >
                       (504) 450-3496
@@ -157,9 +158,8 @@ export default function ContactShowcase() {
                       Service Hours
                     </h3>
                     <p className="mt-1 text-sm text-white/80">
-                      Mon - Fri: 8:00a – 5:00p
+                      {BUSINESS.hours.display}
                     </p>
-                    <p className="text-sm text-white/80">Sat: By appointment</p>
                   </div>
 
                   {/* Coverage Component */}

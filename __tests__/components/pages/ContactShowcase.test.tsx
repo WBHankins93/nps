@@ -387,7 +387,7 @@ describe('ContactShowcase Component', () => {
     it('displays service hours', () => {
       render(<ContactShowcase />);
       
-      expect(screen.getByText(/mon - fri/i)).toBeInTheDocument();
+      expect(screen.getByText(/mon to sat, 8am to 5pm/i)).toBeInTheDocument();
     });
 
     it('displays coverage area', () => {

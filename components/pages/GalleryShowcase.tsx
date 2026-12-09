@@ -4,38 +4,17 @@ import Image from "next/image";
 import { useRef, useEffect, useMemo } from "react";
 
 
+// The clip file is already trimmed to the 9 seconds worth showing, so it just loops.
 function VideoItem({ src }: { src: string }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    // Set initial time to 10 seconds
-    video.currentTime = 10;
-
-    const handleTimeUpdate = () => {
-      if (video.currentTime >= 19) {
-        video.currentTime = 10; // Loop back to 10 seconds
-      }
-    };
-
-    video.addEventListener('timeupdate', handleTimeUpdate);
-
-    return () => {
-      video.removeEventListener('timeupdate', handleTimeUpdate);
-    };
-  }, []);
-
   return (
     <figure className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-xl transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl flex-shrink-0">
       <video
-        ref={videoRef}
         src={src}
         loop
         muted
         playsInline
         autoPlay
+        preload="metadata"
         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
       />
     </figure>

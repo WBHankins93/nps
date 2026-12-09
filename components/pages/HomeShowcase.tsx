@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from "next/image";
 import Button from "@/components/Button";
 
 export default function HomeShowcase() {
@@ -46,14 +47,15 @@ export default function HomeShowcase() {
       height: 'auto',
       minHeight: 'calc(100vh - 80px - 64px)'
     }}>
-      {/* Background Image */}
-      <div
-        className="absolute inset-0 min-h-full"
-        style={{
-          backgroundImage: `url('/zhiqiang-wang-uWB32BEOnuw-unsplash.jpg')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+      {/* Background Image: the homepage LCP element, so it's the only priority image */}
+      <Image
+        src="/zhiqiang-wang-uWB32BEOnuw-unsplash.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        quality={70}
+        className="object-cover"
       />
 
       {/* Gradient Overlay */}

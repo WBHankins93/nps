@@ -1,0 +1,45 @@
+# Build and test every change headed for staging or production.
+# The promote workflow requires this check to pass on staging before it
+# will move the commit to production.
+name: CI
+
+on:
+  pull_request:
+    branches: [staging, production]
+  push:
+    branches: [staging, production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Lint has pre-existing errors (28 as of Dec 2026). It reports here but
+      # doesn't block until those are fixed; then remove continue-on-error.
+      - name: Lint (non-blocking)
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Test
+        run: npx vitest run
+
+      - name: Build
+        run: npm run build

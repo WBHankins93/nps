@@ -1,0 +1,81 @@
+# Promote the current staging commit to production.
+# Run it by hand from the Actions tab once staging looks right.
+# It refuses unless, for the exact staging commit:
+#   1. the "Build and test" CI check passed, and
+#   2. Vercel's staging deployment succeeded,
+# and production can fast-forward to it (no commits that skipped staging).
+name: Promote staging to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "promote" to move staging to production'
+        required: true
+
+permissions:
+  contents: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: promote-production
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require confirmation
+        if: inputs.confirm != 'promote'
+        run: |
+          echo "::error::Type \"promote\" in the confirm box to run this."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check staging is green
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse origin/staging)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Staging commit: $SHA"
+
+          ci=$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=Build%20and%20test" \
+            --jq '[.check_runs[] | .conclusion] | if length == 0 then "missing" elif all(. == "success") then "success" else "failure" end')
+          echo "CI (Build and test): $ci"
+
+          vercel=$(gh api "repos/$REPO/commits/$SHA/status" \
+            --jq '[.statuses[] | select(.context == "Vercel") | .state] | first // "missing"')
+          echo "Vercel staging deployment: $vercel"
+
+          if [ "$ci" != "success" ] || [ "$vercel" != "success" ]; then
+            echo "::error::Staging isn't confirmed for $SHA (CI: $ci, Vercel: $vercel). Fix or wait, then rerun."
+            exit 1
+          fi
+
+      - name: Check production can fast-forward
+        run: |
+          if ! git merge-base --is-ancestor origin/production "${{ steps.check.outputs.sha }}"; then
+            echo "::error::production has commits that aren't on staging. Merge them into staging first."
+            exit 1
+          fi
+
+      - name: Move production to the staging commit
+        run: git push origin "${{ steps.check.outputs.sha }}:refs/heads/production"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Promoted to production"
+            echo "Commit \`${{ steps.check.outputs.sha }}\` is now on \`production\`. Vercel will deploy it to nolapoolsolutions.com."
+            echo "To roll back, use Instant Rollback on the Vercel project's Deployments page."
+          } >> "$GITHUB_STEP_SUMMARY"

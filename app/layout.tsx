@@ -1,57 +1,18 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Work_Sans, Playfair_Display, Bebas_Neue, Montserrat, Cormorant_Garamond } from "next/font/google";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import { Archivo } from "next/font/google";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 import StructuredData from "@/components/StructuredData";
 import "./globals.css";
+import "./site.css";
 
-// Modern, friendly sans-serif for headings - professional but warmer than Montserrat
-// Note: Variable name --font-montserrat is kept for backwards compatibility
-const plusJakartaSans = Plus_Jakarta_Sans({
+// One variable font for the whole redesign. The width axis drives the
+// condensed display headings (font-stretch), so no second display face is needed.
+// The inner pages that still use the old fonts load them via lib/legacy-fonts.ts.
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-montserrat", // Used as --font-heading in CSS
-  weight: ["400", "500", "600", "700", "800"],
-  display: "swap",
-});
-
-// Warm, readable sans-serif for body text - more approachable than Inter
-// Note: Variable name --font-inter is kept for backwards compatibility
-const workSans = Work_Sans({
-  subsets: ["latin"],
-  variable: "--font-inter", // Used as --font-body in CSS
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-// Elegant serif for special headings/accents - used sparingly for visual hierarchy
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair", // Used as --font-accent in CSS
-  weight: ["400", "700"],
-  display: "swap",
-});
-
-// Bold & Modern: Condensed display font for hero titles and brand identity
-const bebasNeue = Bebas_Neue({
-  subsets: ["latin"],
-  variable: "--font-bebas",
-  weight: ["400"],
-  display: "swap",
-});
-
-// Professional geometric sans-serif for page titles
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat-title",
-  weight: ["400", "500", "600", "700", "800", "900"],
-  display: "swap",
-});
-
-// Elegant serif for brand accents (Solutions word)
-const cormorantGaramond = Cormorant_Garamond({
-  subsets: ["latin"],
-  variable: "--font-cormorant",
-  weight: ["300", "400", "500", "600", "700"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -63,24 +24,7 @@ export const metadata: Metadata = {
     default: "NOLA Pool Solutions | Premium Pool Services in New Orleans",
     template: "%s | NOLA Pool Solutions"
   },
-  description: "Expert pool maintenance, equipment repair, and renovation services in New Orleans. Licensed, insured, and community-trusted pool care for residential and commercial clients. Serving Greater New Orleans Area.",
-  keywords: [
-    "pool service New Orleans",
-    "pool maintenance NOLA",
-    "pool repair New Orleans",
-    "pool renovation Louisiana",
-    "pool cleaning service",
-    "pool equipment repair",
-    "swimming pool maintenance",
-    "pool service Metairie",
-    "pool service Uptown",
-    "pool service Garden District",
-    "licensed pool service",
-    "pool opening service",
-    "pool closing service",
-    "pool chemical balancing",
-    "pool filter cleaning"
-  ],
+  description: "Pool maintenance, equipment repair, and renovation in New Orleans, Metairie, and the Northshore. Licensed and insured. Call (504) 450-3496 for a free quote.",
   authors: [{ name: "NOLA Pool Solutions" }],
   creator: "NOLA Pool Solutions",
   publisher: "NOLA Pool Solutions",
@@ -134,12 +78,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${workSans.variable} ${plusJakartaSans.variable} ${playfair.variable} ${bebasNeue.variable} ${montserrat.variable} ${cormorantGaramond.variable} antialiased flex flex-col min-h-screen`}>
+    // The font variable sits on <html> so the :root design tokens in site.css can read it.
+    <html lang="en" className={archivo.variable}>
+      <body className="antialiased">
         <StructuredData />
-        <Navigation />
-        <main className="flex-1 w-full">{children}</main>
-        <Footer />
+        <SiteHeader />
+        <main id="main" className="flex-1 w-full">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

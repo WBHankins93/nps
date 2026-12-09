@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { legacyFontClass } from "@/lib/legacy-fonts";
 import ServicesShowcase from "@/components/pages/ServicesShowcase";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function ServicesPage() {
   return (
-    <div className="h-full w-full">
+    <div className={`h-full w-full ${legacyFontClass}`}>
       <ServicesShowcase />
     </div>
   );

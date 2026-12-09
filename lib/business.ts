@@ -26,4 +26,13 @@ export const BUSINESS = {
     display: 'Mon to Sat, 8am to 5pm',
   },
   trustClaim: 'Licensed, insured, trusted by 500+ NOLA families',
+  familiesServed: '500+',
+  // Google rating as confirmed in SEO_REMEDIATION section 1 (Dec 2026). Update it when it changes.
+  googleReviews: {
+    rating: '5.0',
+    url:
+      process.env.NEXT_PUBLIC_GOOGLE_REVIEWS_URL ||
+      'https://www.google.com/maps/search/?api=1&query=NOLA+Pool+Solutions+New+Orleans',
+  },
+  customerPortalUrl: 'https://getskimmer.com/Account/Login/',
 } as const;

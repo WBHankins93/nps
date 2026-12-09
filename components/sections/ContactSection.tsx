@@ -192,7 +192,7 @@ export default function ContactSection() {
                 </a>
 
                 <a
-                  href="tel:15044503496"
+                  href="tel:+15044503496"
                   className="flex items-center gap-4 md:gap-5 text-white hover:text-gold-shimmer transition-colors group"
                 >
                   <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-[#B8956A] to-[#D4AF6E] rounded-full flex items-center justify-center group-hover:scale-110 transition-transform flex-shrink-0 shadow-lg">

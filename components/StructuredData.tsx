@@ -1,90 +1,59 @@
 /**
  * Structured Data (JSON-LD) for SEO
- * Implements LocalBusiness schema for better local search visibility
+ * LocalBusiness + Organization schema, built from lib/business.ts so the
+ * markup and the visible page can't drift apart.
+ *
+ * Deliberately absent (see SEO_REMEDIATION.md P0-1):
+ * - aggregateRating: self-serving ratings on a LocalBusiness page aren't
+ *   eligible for stars, and the old 50-review claim didn't match Google (3).
+ * - Review markup for on-page testimonials, for the same reason.
  */
 
+import { BUSINESS } from '@/lib/business';
+
 export default function StructuredData() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nolapoolsolutions.com';
-  
+  const siteUrl = BUSINESS.url;
+  const geo = {
+    "@type": "GeoCoordinates",
+    "latitude": BUSINESS.geo.latitude,
+    "longitude": BUSINESS.geo.longitude,
+  };
+
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "@id": `${siteUrl}#organization`,
-    "name": "NOLA Pool Solutions",
+    "name": BUSINESS.name,
     "image": `${siteUrl}/logo.png`,
     "logo": `${siteUrl}/logo.png`,
     "url": siteUrl,
-    "telephone": "(504) 450-3496",
-    "email": "nolapoolsolutions@gmail.com",
+    "telephone": BUSINESS.phone.e164,
+    "email": BUSINESS.email,
     "address": {
       "@type": "PostalAddress",
-      "addressLocality": "New Orleans",
-      "addressRegion": "LA",
-      "addressCountry": "US",
-      "addressArea": "Greater New Orleans Area"
+      "addressLocality": BUSINESS.locality,
+      "addressRegion": BUSINESS.region,
+      "addressCountry": BUSINESS.country,
     },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": "29.9511",
-      "longitude": "-90.0715"
-    },
-    "areaServed": [
-      {
-        "@type": "City",
-        "name": "New Orleans"
-      },
-      {
-        "@type": "City",
-        "name": "Metairie"
-      },
-      {
-        "@type": "City",
-        "name": "Kenner"
-      },
-      {
-        "@type": "City",
-        "name": "Covington"
-      },
-      {
-        "@type": "City",
-        "name": "Mandeville"
-      }
-    ],
+    "geo": geo,
+    "areaServed": BUSINESS.serviceAreas.map((name) => ({ "@type": "City", "name": name })),
     "priceRange": "$$",
     "openingHoursSpecification": [
       {
         "@type": "OpeningHoursSpecification",
-        "dayOfWeek": [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday"
-        ],
-        "opens": "08:00",
-        "closes": "17:00"
+        "dayOfWeek": BUSINESS.hours.days,
+        "opens": BUSINESS.hours.opens,
+        "closes": BUSINESS.hours.closes,
       },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": "Saturday",
-        "opens": "08:00",
-        "closes": "17:00",
-        "validFrom": "2025-01-01",
-        "validThrough": "2025-12-31"
-      }
     ],
     "serviceArea": {
       "@type": "GeoCircle",
-      "geoMidpoint": {
-        "@type": "GeoCoordinates",
-        "latitude": "29.9511",
-        "longitude": "-90.0715"
-      },
+      "geoMidpoint": geo,
       "geoRadius": {
         "@type": "Distance",
-        "value": "50",
-        "unitCode": "MI"
-      }
+        "value": String(BUSINESS.geo.radiusMiles),
+        "unitCode": "SMI",
+      },
     },
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
@@ -95,77 +64,45 @@ export default function StructuredData() {
           "itemOffered": {
             "@type": "Service",
             "name": "Pool Maintenance",
-            "description": "Weekly or bi-weekly pool maintenance including chemistry testing, cleaning, and equipment inspection"
-          }
+            "description": "Weekly or bi-weekly pool maintenance including chemistry testing, cleaning, and equipment inspection",
+          },
         },
         {
           "@type": "Offer",
           "itemOffered": {
             "@type": "Service",
             "name": "Equipment Repair",
-            "description": "Professional pool equipment repair and diagnostics for pumps, filters, heaters, and automation systems"
-          }
+            "description": "Professional pool equipment repair and diagnostics for pumps, filters, heaters, and automation systems",
+          },
         },
         {
           "@type": "Offer",
           "itemOffered": {
             "@type": "Service",
             "name": "Pool Renovation",
-            "description": "Expert guidance and consultation for pool renovation projects including resurfacing, tile replacement, and upgrades"
-          }
-        }
-      ]
+            "description": "Expert guidance and consultation for pool renovation projects including resurfacing, tile replacement, and upgrades",
+          },
+        },
+      ],
     },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "5",
-      "reviewCount": "50",
-      "bestRating": "5",
-      "worstRating": "1"
-    }
   };
 
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "NOLA Pool Solutions",
+    "name": BUSINESS.name,
     "url": siteUrl,
     "logo": `${siteUrl}/logo.png`,
     "contactPoint": {
       "@type": "ContactPoint",
-      "telephone": "(504) 450-3496",
-      "contactType": "Customer Service",
-      "email": "nolapoolsolutions@gmail.com",
+      "telephone": BUSINESS.phone.e164,
+      "contactType": "customer service",
+      "email": BUSINESS.email,
       "areaServed": "US",
-      "availableLanguage": "English"
+      "availableLanguage": "English",
     },
-    "sameAs": [
-      // Add your social media profiles here when available
-      // "https://www.facebook.com/nolapoolsolutions",
-      // "https://www.instagram.com/nolapoolsolutions",
-      // "https://www.linkedin.com/company/nola-pool-solutions"
-    ]
-  };
-
-  // Review schema for testimonials
-  const reviewSchema = {
-    "@context": "https://schema.org",
-    "@type": "Review",
-    "itemReviewed": {
-      "@type": "LocalBusiness",
-      "name": "NOLA Pool Solutions"
-    },
-    "reviewRating": {
-      "@type": "Rating",
-      "ratingValue": "5",
-      "bestRating": "5"
-    },
-    "author": {
-      "@type": "Person",
-      "name": "James R."
-    },
-    "reviewBody": "They've been maintaining our pool for 2 years. Never had an issue, always on time, always professional.",
-    "datePublished": "2025-01-01"
+    // Add social profiles here only once they exist and are active.
+    "sameAs": [] as string[],
   };
 
   return (
@@ -178,11 +115,6 @@ export default function StructuredData() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(reviewSchema) }}
-      />
     </>
   );
 }
-

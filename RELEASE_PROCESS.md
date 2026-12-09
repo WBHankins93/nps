@@ -28,7 +28,11 @@ Nothing goes straight to production. Every change moves through three stages.
 ## CI
 `.github/workflows/ci.yml` runs on every PR and push to `staging` or `production`. It installs, tests (`vitest run`) and builds. Lint runs too, but doesn't block yet, because there are 28 errors that predate this setup. Once those are fixed, remove `continue-on-error` from the lint step.
 
-## One-time setup in Vercel (project `ben-hankins-projects/nps`)
-1. **Settings → Environments → Production → Branch Tracking:** set the branch to `production`. Until this is done, Vercel still deploys the old setup branch to the live site.
-2. **Settings → Domains:** add `staging.nolapoolsolutions.com` and assign it to the Git branch `staging`. Add the DNS record Vercel shows you. Skip this step if the auto-generated `nps-git-staging-...vercel.app` URL is enough.
-3. **Optional:** in **Deployment Protection**, put a password or Vercel login on preview and staging URLs so customers and search engines don't find them.
+## Vercel setup (project `ben-hankins-projects/nps`)
+Done on 2026-12-08:
+- **Production Branch Tracking** is `production`. Only promoted commits deploy to nolapoolsolutions.com.
+- **The staging URL** is https://nolapoolsolutions-staging.vercel.app. It's assigned to the Git branch `staging` in Settings → Domains and shows the latest `staging` deploy.
+
+Optional, later:
+- **A branded staging URL** (`staging.nolapoolsolutions.com`): add it in Vercel Domains and assign it to `staging`. Then add the CNAME Vercel shows at the DNS host, which is Google (the googledomains name servers), not Vercel.
+- **Deployment Protection:** put a Vercel login or password on preview and staging URLs.

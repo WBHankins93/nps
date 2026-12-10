@@ -9,7 +9,9 @@ describe('QuoteForm', () => {
     fetchMock.mockReset();
     vi.stubGlobal('fetch', fetchMock);
   });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   it('validates name and email', () => {
     expect(validate({ name: '', email: 'nope' })).toEqual({

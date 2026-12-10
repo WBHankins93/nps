@@ -19,8 +19,8 @@ export default function Reviews() {
           <h2 id="reviews-title">What homeowners say</h2>
         </div>
         <div className="reviews">
-          {TESTIMONIALS.map((t) => (
-            <figure className="review" key={t.author}>
+          {TESTIMONIALS.map((t, i) => (
+            <figure className={i === 0 ? "review review--lead" : "review"} key={t.author}>
               <div className="stars" role="img" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }, (_, i) => <StarIcon key={i} />)}
               </div>

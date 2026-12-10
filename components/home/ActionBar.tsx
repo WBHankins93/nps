@@ -30,11 +30,11 @@ export default function ActionBar() {
 
   return (
     <div className={`nps action-bar${show ? " show" : ""}`} aria-hidden={!show}>
-      <a className="btn btn--ghost-dark" href={BUSINESS.phone.href} tabIndex={show ? 0 : -1}>
+      <a className="btn btn--primary" href={BUSINESS.phone.href} tabIndex={show ? 0 : -1}>
         <PhoneIcon />
         Call
       </a>
-      <a className="btn btn--primary" href="#quote" tabIndex={show ? 0 : -1}>Free quote</a>
+      <a className="btn btn--ghost-dark" href="#quote" tabIndex={show ? 0 : -1}>Free quote</a>
     </div>
   );
 }

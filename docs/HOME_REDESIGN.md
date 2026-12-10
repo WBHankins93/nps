@@ -1,6 +1,7 @@
 # Home page redesign (REBUILD_PLAN PR 3, raised bar)
 
 **Date:** 2026-12-08
+**Updated:** 2026-12-09, job plate hero and design system (`docs/DESIGN_SYSTEM.md`).
 **Branch:** `redesign/home`, stacked on `perf/image-pipeline` (PR 7). PRs go into `staging` only.
 
 ## Intent
@@ -21,28 +22,29 @@ Then they should be able to call or ask for a quote without hunting for either. 
 ## What improves over the prototype
 | Area | Prototype | Redesign |
 |---|---|---|
-| H1 | "Enjoy your pool. Leave the work to us." (no keyword) | "Pool service in New Orleans, handled every week." The brand line moves to the eyebrow. Ben can swap them back (open question 6). |
+| H1 | "Enjoy your pool. Leave the work to us." (no keyword) | "New Orleans pool service you don't have to think about." The brand line opens the sub-copy. Ben can swap them back (open question 6). |
 | Proof | Facts list that includes unconfirmed promises | A trust bar of confirmed facts only: licensed and insured, 500+ NOLA families, the real Google rating with a link to check it, and Mon to Sat hours |
 | Copy accuracy | Mon to Fri hours, Westbank, "reply within one business day", "service report after every visit" | Facts come from `lib/business.ts` only. Unconfirmed claims are removed rather than shown. |
 | Why us | Missing | New "Why homeowners pick us" section (SEO outline H2) built from confirmed facts |
 | Pricing | Table of three "TBD" prices | "How pricing works": free assessment, price agreed before the first visit. No fake numbers. Becomes the plans table when the owner sends real prices. |
 | Quote form | Front-end only | Posts to `/api/contact`, with inline validation, sending, success and failure states, and a phone fallback |
-| Mobile | Sticky action bar | Kept: a Call and Free quote bar appears after the hero |
+| Hero layout | Copy left, photo right | "Job plate": a full-width real job photo with the headline and actions on an ink plate pinned to its lower left. Call is the primary action. |
+| Mobile | Sticky action bar | Kept: a Call (primary) and Free quote bar appears after the hero |
 | Fonts | Archivo plus the app's six old fonts | Archivo only on the home page, self-hosted by next/font. The old fonts load only on the inner pages that still use them. |
-| FAQ | 5 questions, some unconfirmed | 7 questions answered from confirmed facts, server-rendered, with FAQPage JSON-LD |
+| FAQ | 5 questions, some unconfirmed | 8 questions answered from confirmed facts, server-rendered, with FAQPage JSON-LD |
 | Images | Static JPGs | next/image with AVIF/WebP, a priority hero and lazy gallery, and real alt text |
 
-## Section order (one H1, eight H2s)
-1. Hero: H1, sub-copy, quote and call buttons, real job photo, waterline band
+## Section order (one H1, nine H2s)
+1. Hero (job plate): H1, sub-copy, Call and quote buttons, full-width job photo, waterline band
 2. Trust bar
 3. **H2 Pool services in Greater New Orleans:** maintenance (lead), repair and renovation, each an H3 linking to `/services`
-4. **H2 Why homeowners pick us**
-5. **H2 Getting started takes one visit:** three numbered steps
-6. **H2 Pools we look after:** 8-photo grid with a lightbox, linking to `/gallery`
-7. **H2 What homeowners say:** the existing testimonials, unchanged, with a link to Google
+4. **H2 Why homeowners pick NOLA Pool Solutions:** a ruled ledger of six confirmed points
+5. **H2 Pools we look after:** 8-photo grid with a lightbox, linking to `/gallery`
+6. **H2 What homeowners say:** the existing testimonials, unchanged, one set large, with a link to Google
+7. **H2 Getting started takes one visit:** three numbered steps
 8. **H2 How pricing works**
 9. **H2 Where we work:** the five confirmed cities plus New Orleans neighbourhoods
-10. **H2 Questions we hear a lot**
+10. **H2 Questions we hear a lot:** 8 questions with FAQPage JSON-LD
 11. **H2 Get a free quote:** form plus phone, email and hours
 
 ## Non-goals

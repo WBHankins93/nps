@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from "next/image";
 import Button from "@/components/Button";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { BUSINESS } from "@/lib/business";
@@ -90,13 +91,21 @@ export default function ContactShowcase() {
       height: 'auto',
       minHeight: 'calc(100vh - 80px - 64px)'
     }}>
+      {/* Above the fold: load eagerly, but only the homepage hero gets priority */}
+      <Image
+        src="/artem-militonian-UYW6FZLlnL8-unsplash.jpg"
+        alt=""
+        fill
+        loading="eager"
+        sizes="100vw"
+        quality={70}
+        className="object-cover"
+      />
       <div
         className="absolute inset-0 min-h-full"
         style={{
-          backgroundImage:
-            `linear-gradient(135deg, rgba(11,31,63,0.88) 0%, rgba(27,90,125,0.7) 50%, rgba(70,143,175,0.65) 100%), url('/artem-militonian-UYW6FZLlnL8-unsplash.jpg')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
+          background:
+            "linear-gradient(135deg, rgba(11,31,63,0.88) 0%, rgba(27,90,125,0.7) 50%, rgba(70,143,175,0.65) 100%)",
         }}
       />
       <div className="absolute inset-0 min-h-full bg-black/20" />

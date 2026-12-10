@@ -1,18 +1,38 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Image from "next/image";
 import Link from "next/link";
 
 export default function ServicesShowcase() {
   const [selectedService, setSelectedService] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [loadVideo, setLoadVideo] = useState(false);
 
-  // Slightly slow down video playback if needed
+  // The walkthrough video sits below the fold: only attach its source once it's
+  // near the viewport, so it never competes with the page's first paint.
   useEffect(() => {
-    if (videoRef.current) {
+    const video = videoRef.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  // Slightly slow down video playback once it has a source
+  useEffect(() => {
+    if (loadVideo && videoRef.current) {
       videoRef.current.playbackRate = 0.9; // 90% speed (slightly slower)
     }
-  }, []);
+  }, [loadVideo]);
 
   const services = [
     {
@@ -81,14 +101,17 @@ export default function ServicesShowcase() {
       minHeight: 'calc(100vh - 80px - 64px)'
     }}>
       {/* Background */}
-      <div
-        className="absolute inset-0 opacity-40 min-h-full"
-        style={{
-          backgroundImage: `url('/services-background.jpg')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
+      <div className="absolute inset-0 opacity-40 min-h-full">
+        <Image
+          src="/services-background.jpg"
+          alt=""
+          fill
+          loading="eager"
+          sizes="100vw"
+          quality={70}
+          className="object-cover"
+        />
+      </div>
       
       {/* Gradient overlay */}
       <div 
@@ -124,15 +147,20 @@ export default function ServicesShowcase() {
                 className="group relative block h-[240px] md:h-[260px] cursor-pointer overflow-hidden rounded-2xl shadow-lg transition-all duration-500 hover:shadow-2xl hover:-translate-y-1"
               >
                 {/* Background with IMAGE */}
-                <div 
+                <div
                   className={`absolute inset-0 ${service.placeholderBg} transition-transform duration-700 group-hover:scale-105`}
-                  style={{
-                    backgroundImage: service.imageUrl ? `url(${service.imageUrl})` : undefined,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                  }}
-                  aria-label={`${service.title} service in New Orleans by NOLA Pool Solutions`}
-                />
+                >
+                  {service.imageUrl && (
+                    <Image
+                      src={service.imageUrl}
+                      alt={`${service.title} service in New Orleans by NOLA Pool Solutions`}
+                      fill
+                      sizes="(max-width: 767px) 100vw, 33vw"
+                      quality={70}
+                      className="object-cover"
+                    />
+                  )}
+                </div>
                 
                 {/* Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/40 to-transparent" />
@@ -181,13 +209,13 @@ export default function ServicesShowcase() {
           <div className="relative rounded-2xl overflow-hidden shadow-2xl bg-midnight aspect-video w-full">
             <video
               ref={videoRef}
-              src="/nps-cleaning.MP4"
+              src={loadVideo ? "/nps-cleaning.MP4" : undefined}
               autoPlay
               loop
               muted
               playsInline
               className="w-full h-full object-cover"
-              preload="auto"
+              preload="none"
               style={{ maxWidth: '100%', height: 'auto' }}
             >
               Your browser does not support the video tag.

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ServicesShowcase from '@/components/pages/ServicesShowcase';
 
@@ -139,12 +139,33 @@ describe('ServicesShowcase Component', () => {
       expect(videoRef.current.playbackRate).toBe(0.9);
     });
 
-    it('renders video element', () => {
+    it('renders video element without a source until it nears the viewport', () => {
       render(<ServicesShowcase />);
-      
+
       const video = document.querySelector('video');
       expect(video).toBeInTheDocument();
-      expect(video).toHaveAttribute('src', '/nps-cleaning.MP4');
+      expect(video).not.toHaveAttribute('src');
+      expect(video).toHaveAttribute('preload', 'none');
+    });
+
+    it('attaches the video source once it scrolls into view', () => {
+      let trigger: ((entries: Partial<IntersectionObserverEntry>[]) => void) | undefined;
+      const original = global.IntersectionObserver;
+      global.IntersectionObserver = class {
+        constructor(cb: (entries: Partial<IntersectionObserverEntry>[]) => void) { trigger = cb; }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+        takeRecords() { return []; }
+      } as unknown as typeof IntersectionObserver;
+
+      try {
+        render(<ServicesShowcase />);
+        act(() => trigger?.([{ isIntersecting: true }]));
+        expect(document.querySelector('video')).toHaveAttribute('src', '/nps-cleaning.MP4');
+      } finally {
+        global.IntersectionObserver = original;
+      }
     });
 
     it('video has correct attributes', () => {
@@ -203,28 +224,24 @@ describe('ServicesShowcase Component', () => {
   });
 
   describe('Service images load correctly', () => {
-    it('service cards have background images', () => {
+    it('service cards render optimized images', () => {
       render(<ServicesShowcase />);
-      
+
       const maintenanceButton = screen.getByRole('button', { name: /pool maintenance/i });
-      // The background image is set via inline style
-      const backgroundDiv = maintenanceButton.querySelector('div[style*="background-image"]') || 
-                           maintenanceButton.querySelector('div[style*="backgroundImage"]');
-      
-      expect(backgroundDiv).not.toBeNull();
-      if (backgroundDiv) {
-        expect(backgroundDiv).toBeInTheDocument();
-      }
+      const img = maintenanceButton.querySelector('img');
+
+      expect(img).not.toBeNull();
+      expect(img).toHaveAttribute('src', '/pool-maintenance.jpg');
     });
 
-    it('service cards have aria-labels for accessibility', () => {
+    it('service card images have descriptive alt text', () => {
       render(<ServicesShowcase />);
-      
+
       const maintenanceButton = screen.getByRole('button', { name: /pool maintenance/i });
-      const backgroundDiv = maintenanceButton.querySelector('div[aria-label]');
-      
-      expect(backgroundDiv).toHaveAttribute('aria-label');
-      expect(backgroundDiv?.getAttribute('aria-label')).toContain('Pool Maintenance');
+      const img = maintenanceButton.querySelector('img');
+
+      expect(img?.getAttribute('alt')).toContain('Pool Maintenance');
+      expect(img?.getAttribute('alt')).toContain('New Orleans');
     });
   });
 

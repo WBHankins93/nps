@@ -1,7 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { getImageProps } from "next/image";
 import Button from "@/components/Button";
+
+// Quality 55: the photo is a busy water texture under a blue overlay, so the
+// lower setting is invisible and halves the LCP image (~215KB to ~110KB on phones).
+const heroCommon = { alt: '', fill: true, priority: true, sizes: '100vw', quality: 55 } as const;
+const { props: { srcSet: heroDesktop } } = getImageProps({ ...heroCommon, src: '/zhiqiang-wang-uWB32BEOnuw-unsplash.jpg' });
+const { props: { srcSet: heroMobile, ...heroImg } } = getImageProps({ ...heroCommon, src: '/hero-mobile.jpg' });
 
 export default function HomeShowcase() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
@@ -46,15 +53,14 @@ export default function HomeShowcase() {
       height: 'auto',
       minHeight: 'calc(100vh - 80px - 64px)'
     }}>
-      {/* Background Image */}
-      <div
-        className="absolute inset-0 min-h-full"
-        style={{
-          backgroundImage: `url('/zhiqiang-wang-uWB32BEOnuw-unsplash.jpg')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      />
+      {/* Background Image: the homepage LCP element, so it's the only priority image.
+          Phones get a tall crop of the same photo: the hero there is ~1:3, so the
+          wide photo would need a ~3000px file to stay sharp under object-cover. */}
+      <picture>
+        <source media="(max-width: 767px)" srcSet={heroMobile} />
+        <source media="(min-width: 768px)" srcSet={heroDesktop} />
+        <img {...heroImg} alt="" className="object-cover" />
+      </picture>
 
       {/* Gradient Overlay */}
       <div
